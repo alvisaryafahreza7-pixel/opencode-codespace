@@ -8,6 +8,8 @@ cd /workspaces/opencode-codespace || exit 1
 npm install >/tmp/npm-install.log 2>&1 || true
 
 # index.js otomatis install opencode kalau belum ada (butuh network sekali).
+# PORT wajib 4096 supaya cocok dengan forwardPorts di devcontainer.
+export PORT=4096
 nohup node index.js >/tmp/opencode-server.log 2>&1 &
 
 sleep 3

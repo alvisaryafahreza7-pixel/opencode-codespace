@@ -17,6 +17,9 @@
       "onAutoForward": "notify"
     }
   },
+  "containerEnv": {
+    "PORT": "4096"
+  },
   "postCreateCommand": "npm install || true",
   "postStartCommand": "bash scripts/start-server.sh",
   "customizations": {

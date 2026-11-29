@@ -42,6 +42,11 @@ Catatan jujur:
 - Workflow cuma bisa **start ulang** yang sudah stopped; GitHub bisa menghentikan lagi setelah timeout idle berikutnya — ini bukan jaminan "selalu hidup".
 - Paling aman tetap: atur **idle timeout Codespace** lebih panjang di Settings akun GitHub kamu.
 - Jangan commit PAT; pakai Secrets.
+- Token `gh` bersifat **expiring** tetapi auto-refresh di HP. Secret `CODESPACE_TOKEN` adalah snapshot, jadi **jalankan ulang** setelah token berganti:
+  ```sh
+  bash scripts/setup-codespace.sh refresh
+  ```
+  (scope sudah tersimpan → nggak perlu approve browser lagi)
 
 ## 7. Catatan biar hemat & aman
 - Matikan server/service lokal di HP kalau sudah pakai Codespace.

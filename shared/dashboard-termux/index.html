@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0710">
+  <title>termux / dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">$</span>
+      <span class="brand-name">termux</span>
+      <span class="brand-path">/dashboard</span>
+    </div>
+    <div class="topbar-actions">
+      <span class="pill" id="clock">--:--:--</span>
+      <span class="pill pill-online" id="statusPill">
+        <span class="dot"></span><span id="statusText">connecting</span>
+      </span>
+      <button class="icon-btn" id="refreshBtn" title="Refresh stats" aria-label="Refresh stats">↻</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">~/termux/dashboard</p>
+        <h1>Command center<span class="caret" aria-hidden="true">_</span></h1>
+        <p class="subtitle">A tiny terminal-style workspace: live device stats, quick Termux commands, and a safe shell for exploring.</p>
+      </div>
+      <div class="hero-meta">
+        <div class="meta-item"><span>HOST</span><strong id="hostName">…</strong></div>
+        <div class="meta-item"><span>UPTIME</span><strong id="uptime">…</strong></div>
+        <div class="meta-item"><span>OS</span><strong id="osName">…</strong></div>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="Live system stats">
+      <article class="card stat-card" id="cpuCard">
+        <div class="stat-top">
+          <span class="stat-icon">▚</span>
+          <span class="stat-label">CPU</span>
+          <span class="stat-value" id="cpuValue">--%</span>
+        </div>
+        <div class="bar"><span id="cpuBar"></span></div>
+        <p class="stat-detail" id="cpuDetail">sampling…</p>
+      </article>
+
+      <article class="card stat-card" id="memCard">
+        <div class="stat-top">
+          <span class="stat-icon">▤</span>
+          <span class="stat-label">MEMORY</span>
+          <span class="stat-value" id="memValue">--%</span>
+        </div>
+        <div class="bar"><span id="memBar"></span></div>
+        <p class="stat-detail" id="memDetail">reading /proc/meminfo…</p>
+      </article>
+
+      <article class="card stat-card" id="diskCard">
+        <div class="stat-top">
+          <span class="stat-icon">▣</span>
+          <span class="stat-label">STORAGE</span>
+          <span class="stat-value" id="diskValue">--%</span>
+        </div>
+        <div class="bar"><span id="diskBar"></span></div>
+        <p class="stat-detail" id="diskDetail">checking disk…</p>
+      </article>
+
+      <article class="card stat-card" id="battCard">
+        <div class="stat-top">
+          <span class="stat-icon">▮</span>
+          <span class="stat-label">BATTERY</span>
+          <span class="stat-value" id="battValue">n/a</span>
+        </div>
+        <div class="bar"><span id="battBar"></span></div>
+        <p class="stat-detail" id="battDetail">not exposed on this device</p>
+      </article>
+    </section>
+
+    <section class="workspace">
+      <article class="card terminal-card">
+        <div class="card-head">
+          <div class="head-left">
+            <span class="head-dot red"></span>
+            <span class="head-dot yellow"></span>
+            <span class="head-dot green"></span>
+            <strong>terminal</strong>
+            <span class="head-path">— bash (simulated)</span>
+          </div>
+          <span class="head-hint">↑↓ history · tab complete</span>
+        </div>
+        <div class="term-output" id="termOutput" role="log" aria-live="polite"></div>
+        <form class="term-input-row" id="termForm">
+          <label class="term-prompt" for="termInput" id="termPrompt">termux:~$</label>
+          <input id="termInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type help and press enter" aria-label="Terminal command">
+        </form>
+      </article>
+
+      <aside class="side-column">
+        <article class="card">
+          <div class="card-head">
+            <strong>quick commands</strong>
+            <span class="head-hint">click to copy</span>
+          </div>
+          <div class="command-list" id="commandList">
+            <button class="cmd" data-cmd="pkg update && pkg upgrade -y">
+              <span class="cmd-sigil">›</span><code>pkg update && pkg upgrade -y</code><span class="cmd-copy">copy</span>
+            </button>
+            <button class="cmd" data-cmd="termux-setup-storage">
+              <span class="cmd-sigil">›</span><code>termux-setup-storage</code><span class="cmd-copy">copy</span>
+            </button>
+            <button class="cmd" data-cmd="pkg install git python nodejs-lts -y">
+              <span class="cmd-sigil">›</span><code>pkg install git python nodejs-lts -y</code><span class="cmd-copy">copy</span>
+            </button>
+            <button class="cmd" data-cmd="termux-wake-lock">
+              <span class="cmd-sigil">›</span><code>termux-wake-lock</code><span class="cmd-copy">copy</span>
+            </button>
+            <button class="cmd" data-cmd="ip addr | grep inet">
+              <span class="cmd-sigil">›</span><code>ip addr | grep inet</code><span class="cmd-copy">copy</span>
+            </button>
+            <button class="cmd" data-cmd="termux-reload-settings">
+              <span class="cmd-sigil">›</span><code>termux-reload-settings</code><span class="cmd-copy">copy</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="card note-card">
+          <div class="card-head">
+            <strong>session</strong>
+            <span class="head-hint">local only</span>
+          </div>
+          <p class="note">The terminal here is simulated on purpose. Copy a command, paste it into Termux, and run it there when you are ready.</p>
+          <div class="tag-row">
+            <span class="tag">no dependencies</span>
+            <span class="tag">127.0.0.1</span>
+            <span class="tag">lightweight</span>
+          </div>
+          <p class="note-small">Try <code>neofetch</code>, <code>stats</code>, or <code>theme green</code> in the terminal.</p>
+        </article>
+      </aside>
+    </section>
+
+    <footer class="footer">
+      <span>dashboard-termux</span>
+      <span>built for small screens &amp; small CPUs</span>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

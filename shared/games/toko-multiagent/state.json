@@ -1,0 +1,58 @@
+{
+  "day": 3,
+  "cash": 799.0,
+  "reputation": 64,
+  "over": false,
+  "inventory": {
+    "roti": 6,
+    "susu": 5,
+    "kopi": 3,
+    "telur": 4,
+    "snack": 3
+  },
+  "prices": {
+    "roti": 11,
+    "susu": 15,
+    "kopi": 19,
+    "telur": 12,
+    "snack": 9
+  },
+  "history": [
+    {
+      "ringkas": "H1: +501 / -12 tetap, terjual 46, kas 580",
+      "log": [
+        "beli 4 roti (-20)",
+        "beli 2 susu (-14)",
+        "beli 2 kopi (-18)",
+        "beli 3 telur (-18)",
+        "beli 6 snack (-24)",
+        "harga roti=11",
+        "harga susu=11",
+        "harga kopi=14",
+        "harga telur=10",
+        "harga snack=9",
+        "promo (-15, reputasi+6)"
+      ],
+      "revenue": 501,
+      "sold": 46
+    },
+    {
+      "ringkas": "H2: +474 / -12 tetap, terjual 39, kas 799",
+      "log": [
+        "beli 8 roti (-40)",
+        "beli 10 susu (-70)",
+        "beli 4 kopi (-36)",
+        "beli 7 telur (-42)",
+        "beli 10 snack (-40)",
+        "harga roti=11",
+        "harga susu=15",
+        "harga kopi=19",
+        "harga telur=12",
+        "harga snack=9",
+        "promo (-15, reputasi+6)"
+      ],
+      "revenue": 474,
+      "sold": 39
+    }
+  ]
+}

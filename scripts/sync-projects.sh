@@ -32,6 +32,22 @@ while IFS='|' read -r rel url; do
 done < "$MANIFEST"
 
 echo "=== hasil: pull/clone=$ok skip=$skip gagal=$fail ==="
+
+# Pulihkan file non-git & skill lokal dari folder shared/ (sumber: GitHub).
+SHARED="$HERE/../shared"
+if [ -d "$SHARED" ]; then
+  cp -a "$SHARED/AGENTS.md" "$BASE/AGENTS.md" 2>/dev/null || true
+  for d in docs opencode-ops dashboard-termux games/toko-multiagent; do
+    [ -d "$SHARED/$d" ] && { mkdir -p "$BASE/$d"; cp -a "$SHARED/$d/." "$BASE/$d/"; }
+  done
+  SK="${HOME}/.config/opencode/skills"
+  mkdir -p "$SK"
+  for s in "$SHARED"/skills/*; do
+    [ -e "$s" ] || continue
+    [ "$(basename "$s")" = "manifest.txt" ] && cp "$s" "$SK/" || cp -a "$s" "$SK/"
+  done
+  echo "shared/ dipulihkan ke $BASE + $SK"
+fi
 SKILLS="${HOME}/.config/opencode/skills"
 if [ -d "$SKILLS" ]; then
   n=0; bad=0

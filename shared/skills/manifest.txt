@@ -1,0 +1,50 @@
+# PETA SKILL OPENCODE — dikelompokkan 27 Nov 2026
+# Aturan: folder kategori TIDAK boleh punya SKILL.md di root-nya.
+# OpenCode membaca SKILL.md bersarang; ID = nama folder yang berisi SKILL.md.
+# File .md di ROOT source ini akan terbaca sebagai skill — makanya manifest pakai .txt.
+
+## local/ (skill asli, folder nyata)
+local/riset-web
+local/toko-bersama
+
+## repo/ (alat kerja repo)
+repo/pangkas-repo
+repo/skill-creator
+repo/mcp-builder
+
+## docs/ (dokumen + blogging)
+docs/blog-editor
+docs/docx
+docs/pdf
+docs/pptx
+docs/xlsx
+
+## ui/ (desain & frontend)
+ui/accessibility-engineering
+ui/frontend-design
+ui/game-feel
+ui/game-ui-ux
+ui/hyperframes
+ui/hyperframes-cli
+ui/impeccable
+ui/scroll-craft
+ui/web-artifacts-builder
+ui/webapp-testing
+
+## coding/ (review, debug, git)
+coding/code-review-and-quality
+coding/debugging-and-error-recovery
+coding/git-workflow-and-versioning
+
+## review/ (audit kode gaya ponytail)
+review/ponytail
+review/ponytail-audit
+review/ponytail-review
+
+## security/ & trading/
+security/bug-bounty
+trading/trader-scanner
+
+# Symlink pointing ke repo di /root/projects (storage nggak dobel).
+# Tambah skill baru: taruh symlink di kategori yang tepat + update file ini.
+# Sisa ~250 SKILL.md di repo dicari on-demand lewat command /cari-skill.

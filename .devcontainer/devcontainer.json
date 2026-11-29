@@ -17,8 +17,8 @@
       "onAutoForward": "notify"
     }
   },
-  "postCreateCommand": "npm install",
-  "postStartCommand": "nohup npm start > /tmp/opencode-server.log 2>&1 &",
+  "postCreateCommand": "npm install || true",
+  "postStartCommand": "bash scripts/start-server.sh",
   "customizations": {
     "vscode": {
       "extensions": ["dbaeumer.vscode-eslint"]

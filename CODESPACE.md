@@ -80,7 +80,23 @@ Pilih backend:
 | Aset, DB, arsip murah | **rclone / R2** |
 | Cuma sinkron kode, boleh ada working copy | Git + `sync-projects.sh` (sudah jalan) |
 
-## 9. Catatan biar hemat & aman
+## 9. Aturan Auto-Push (wajib setiap selesai kerja)
+Supaya HP bisa jadi klien tipis, **semua perubahan harus naik ke GitHub** sebelum meninggalkan server:
+```sh
+# di server mana pun:
+bash scripts/push-all.sh
+
+# dari HP (token gh dipinjam sebentar, lalu dihapus):
+bash scripts/push-from-phone.sh
+```
+Script:
+- hanya mem-push repo milik sendiri (`alvisaryafahreza7-pixel/*`)
+- melewati file sensitif (`.env`, token, `secret`, `server-password`) & artefak (`*.tar.gz`, `*.zip`, `*.apk`, nested repo)
+- commit message: `auto-sync: <tanggal>`
+
+Setelah push sukses, HP boleh dihapus folder proyeknya — tinggal browser ke URL Codespace.
+
+## 10. Catatan biar hemat & aman
 - Matikan server/service lokal di HP kalau sudah pakai Codespace.
 - Codespace berhenti saat idle → buka lagi atau pakai GitHub Actions heartbeat kalau perlu selalu hidup.
 - Free tier: 2-core / 8GB RAM — cukup untuk server + beberapa subagent, tapi jangan jalankan 2 tim multiagent bareng.

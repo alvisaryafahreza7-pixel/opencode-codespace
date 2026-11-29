@@ -64,7 +64,23 @@ Catatan: di Codespace, `/root` butuh izin -> sekali jalankan
 `sudo chmod o+x /root && sudo chown -R vscode:vscode /root/projects`.
 Perubahan kode **wajib di-push** supaya server lain bisa menarik — jangan simpan hanya di satu server.
 
-## 8. Catatan biar hemat & aman
+## 8. Shared folder SEJATI (1 salinan, banyak server)
+Kalau goal-nya **benar-benar nggak ada salinan lokal**, Git clone nggak cukup — harus mount filesystem bersama:
+- `SHARED_TYPE=nfs` → NFS (EFS / VPS + Tailscale). Paling enak untuk file kecil & git.
+- `SHARED_TYPE=rclone` → object storage (R2/S3/GDrive) via rclone mount. Murah, tapi file kecil lebih lambat.
+
+Jalankan: `bash scripts/mount-shared.sh`
+Kredensial **jangan pernah di-commit** — taruh di rclone.conf / Secrets.
+Tanpa `SHARED_TYPE`, script diam dan fallback ke `scripts/sync-projects.sh`.
+
+Pilih backend:
+| Butuh | Pilih |
+|---|---|
+| Kode + git + banyak agent | **NFS** (EFS / VPS + Tailscale) |
+| Aset, DB, arsip murah | **rclone / R2** |
+| Cuma sinkron kode, boleh ada working copy | Git + `sync-projects.sh` (sudah jalan) |
+
+## 9. Catatan biar hemat & aman
 - Matikan server/service lokal di HP kalau sudah pakai Codespace.
 - Codespace berhenti saat idle → buka lagi atau pakai GitHub Actions heartbeat kalau perlu selalu hidup.
 - Free tier: 2-core / 8GB RAM — cukup untuk server + beberapa subagent, tapi jangan jalankan 2 tim multiagent bareng.

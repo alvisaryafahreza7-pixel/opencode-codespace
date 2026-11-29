@@ -1,0 +1,10 @@
+# Ringkasan sdcardtest
+
+- **Repo**: https://github.com/XClassicPeter/sdcardtest — clone sparse (depth 1) di `/root/projects/tools/sdcardtest`, commit `0a0081e` (2024-08-29).
+- **Fungsi**: script Bash `sdcardtest.sh` untuk menguji kapasitas asli kartu SD dan mendeteksi kartu palsu: menulis 100 MB data acak tiap offset 4 GB, membaca kembali, lalu membandingkan (mencari mismatch). Menampilkan serial number, UUID, vendor/model, kapasitas yang dilaporkan, dan estimasi kapasitas asli.
+- **PERINGATAN**: destruktif. Menimpa seluruh data partisi/perangkat yang dipilih dan meninggalkannya dalam kondisi harus diformat ulang. Jika yang dipilih `/dev/sdX` (bukan partisi `/dev/sdX1`), tabel partisi ikut hancur. Perlu konfirmasi ketik `YES`. File sementara: `/tmp/sdcard_test_data` dan `/tmp/cmp_output`.
+- **Lisensi**: MIT (Copyright 2024 XClassicPeter).
+- **Prasyarat "build"**: tidak ada build/Gradle/APK — ini murni skrip shell. Butuh Bash, `dd`, `lsblk`, `blkid`, `udevadm`, `pv`, `awk`, `cmp`, `sync`, akses `/dev/urandom`, serta hak root (`sudo`) dan dukungan `O_DIRECT`. Tidak dijalankan di sini (uji tulis baca kartu bersifat destruktif).
+- **Cara install/pakai**: `git clone https://github.com/XClassicPeter/sdcardtest` → `cd sdcardtest && chmod +x sdcardtest.sh` → `sudo ./sdcardtest.sh /dev/sdX1` (ganti dengan partisi kartu yang benar, pastikan sudah di-unmount). Di HP ini salinan ada di `/root/projects/tools/sdcardtest/sdcardtest.sh`; jangan jalankan sembarangan.
+- **Status APK**: TIDAK ADA. Repo hanya berisi `README.md`, `LICENSE`, `sdcardtest.sh`; tanpa tag (`git ls-remote --tags` kosong) dan tanpa release (API GitHub `releases` mengembalikan `[]`). Tidak ada APK prebuilt yang diunduh.
+- **Tanpa Termux?**: Tidak praktis di Android stok. Skrip butuh bash + utilitas Linux + akses block device/root; shell Android biasa tidak menyediakannya, dan lingkungan proot tidak punya akses `/dev/block` nyata maupun `udevadm`. Pakai Termux dengan root, atau lebih aman: PC/Linux dengan card reader USB.

@@ -1,7 +1,8 @@
 name: Codespace keep-alive
 
-# Menyalakan lagi Codespace kalau berhenti karena idle.
-# Jadwal tiap 20 menit (GitHub cron minimum 5 menit; bisa delay saat ramai).
+# Tiap 20 menit:
+# 1. Ping port publish Codespace (tanpa token, tanpa HP) -> activity.
+# 2. Kalau secret CODESPACE_TOKEN masih ada, start ulang kalau stopped.
 on:
   schedule:
     - cron: '*/20 * * * *'
@@ -11,15 +12,26 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Start codespace if stopped
+      - name: Ping Codespace port
+        env:
+          URL: ${{ vars.CODESPACE_URL }}
+        run: |
+          if [ -z "$URL" ]; then echo "CODESPACE_URL belum diisi — skip ping."; exit 0; fi
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$URL" || true)
+          echo "ping $URL -> HTTP $code"
+          case "$code" in
+            200|301|302|401|403) echo "Codespace/port aktif ✅" ;;
+            *) echo "Codespace tidak merespons (bisa jadi stopped)" ;;
+          esac
+
+      - name: Start ulang kalau stopped (opsional, butuh secret)
         env:
           GH_TOKEN: ${{ secrets.CODESPACE_TOKEN }}
           CODESPACE: ${{ vars.CODESPACE_NAME }}
         run: |
           if [ -z "$CODESPACE" ] || [ -z "$GH_TOKEN" ]; then
-            echo "CODESPACE_NAME / CODESPACE_TOKEN belum diisi — skip."
+            echo "Belum ada CODESPACE_NAME/TOKEN — langkah start dilewati."
             exit 0
           fi
-          # Kalau sudah jalan, API mengembalikan error — diabaikan.
-          gh api -X POST "/user/codespaces/$CODESPACE/start" || true
-          echo "keep-alive touched: $CODESPACE"
+          gh api -X POST "/user/codespaces/$CODESPACE/start" >/dev/null 2>&1 || true
+          echo "start dicek: $CODESPACE"

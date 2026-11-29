@@ -78,3 +78,9 @@ Penerapan di repo/skill:
 - Pattern Recognition: semua repo skill punya pola sama → 1 folder skill per topik.
 - Abstraction: ambil cuma yang perlu (sparse/blobless, `*.mp4`/`*.bin`/`*.onnx` di-ignore).
 - Algorithm Design: `git clone --depth 1 --filter=blob:none --sparse` → `git sparse-checkout set --no-cone <pola>` → verifikasi path → ganti repo lama → cek ukuran.
+
+## 🖥️ Multi-server (tambahan)
+`shared/servers/` berisi **1 file per server**: `my-phone`, `my-codespace`, `my-altare`.
+Aturan: server hanya menulis **file-nya sendiri** — jangan edit file server lain (cegah conflict).
+Server baru → `bash scripts/sync-projects.sh`. Selesai kerja → `bash scripts/push-all.sh`.
+Jangan pernah simpan password/token di registry server.

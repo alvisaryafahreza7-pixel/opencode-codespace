@@ -8,10 +8,10 @@ Repo hulu: <https://github.com/anomalyco/opencode> · dokumentasi: <https://open
 ## 1. Push ke GitHub
 
 ```sh
-cd opencode-server
+cd opencode-codespace
 cp .env.example .env          # isi password nanti di hosting, JANGAN di-commit
 git init
-git remote add origin git@github.com:<user>/opencode-server.git
+git remote add origin https://github.com/alvisaryafahreza7-pixel/opencode-codespace.git
 git add .
 git commit -m "Add OpenCode server stack"
 git push -u origin main

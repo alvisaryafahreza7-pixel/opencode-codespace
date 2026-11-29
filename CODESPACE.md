@@ -21,7 +21,7 @@ Password diambil dari env `OPENCODE_SERVER_PASSWORD` / `OPENCODE_PASSWORD`, atau
 ## 4. Data / SQLite
 - OpenCode menyimpan sesi & state di **SQLite**. Lihat path-nya: `opencode debug paths db`.
 - Di Codespace, arahkan ke dalam workspace agar ikut tersimpan:
-  `export OPENCODE_DB=/workspaces/opencode-server/data/opencode.db`
+  `export OPENCODE_DB=/workspaces/opencode-codespace/data/opencode.db`
 - `data/` sudah masuk `.gitignore` (jangan commit DB / token / password).
 - Codespace yang dihapus = data lokal hilang. Simpan yang penting lewat **Git** atau export DB.
 

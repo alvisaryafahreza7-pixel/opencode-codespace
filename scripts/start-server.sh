@@ -1,19 +1,20 @@
 #!/bin/bash
-# Dipanggil otomatis oleh devcontainer postStartCommand.
-# Pastikan dependency + binary opencode ada, lalu jalankan server di background.
+# Auto-start server OpenCode. Idempotent + retry (dipanggil postStart & postAttach).
 set -u
 cd /workspaces/opencode-codespace || exit 1
-
-# npm install gagalpun jangan menghentikan lifecycle berikutnya.
-npm install >/tmp/npm-install.log 2>&1 || true
-
-# index.js otomatis install opencode kalau belum ada (butuh network sekali).
-# PORT wajib 4096 supaya cocok dengan forwardPorts di devcontainer.
 export PORT=4096
-nohup node index.js >/tmp/opencode-server.log 2>&1 &
+mkdir -p "$HOME/.opencode"
+[ -s "$HOME/.opencode/server-password" ] || { printf 'opencode-30m' > "$HOME/.opencode/server-password"; chmod 600 "$HOME/.opencode/server-password"; }
 
-sleep 3
-echo "=== opencode server log ==="
-tail -20 /tmp/opencode-server.log 2>/dev/null || true
-echo "=== health ==="
-curl -s -o /dev/null -w 'localhost:4096 -> %{http_code}\n' http://127.0.0.1:4096/ || true
+for i in 1 2 3; do
+  if curl -sf -o /dev/null --max-time 3 http://127.0.0.1:4096/; then echo "server sudah up (attempt $i)"; exit 0; fi
+  pkill -f '^node index.js' 2>/dev/null || true
+  pkill -f '^/home/vscode/.opencode/bin/opencode serve' 2>/dev/null || true
+  nohup node index.js > /tmp/opencode-server.log 2>&1 &
+  for j in $(seq 1 20); do
+    sleep 2
+    if curl -sf -o /dev/null --max-time 3 http://127.0.0.1:4096/; then echo "UP setelah attempt $i"; exit 0; fi
+  done
+  sleep 5
+done
+echo "GAGAL start server"; tail -20 /tmp/opencode-server.log; exit 1

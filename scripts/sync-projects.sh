@@ -58,3 +58,16 @@ if [ -d "$SKILLS" ]; then
 else
   echo "PERINGATAN: ~/.config/opencode/skills belum ada — salin dulu dari HP/server lain."
 fi
+
+# Daftarkan symlink skill otomatis dari peta (server baru nggak perlu manual).
+LINKS="$HERE/../shared/skills/links.txt"
+if [ -f "$LINKS" ]; then
+  SKILLS="${HOME}/.config/opencode/skills"
+  mkdir -p "$SKILLS"
+  while IFS='|' read -r rel target; do
+    [ -z "${rel:-}" ] && continue
+    mkdir -p "$SKILLS/$(dirname "$rel")"
+    [ -e "$target/SKILL.md" ] && ln -sfn "$target" "$SKILLS/$rel"
+  done < "$LINKS"
+  echo "symlink skill terdaftar otomatis"
+fi

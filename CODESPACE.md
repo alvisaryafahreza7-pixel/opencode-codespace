@@ -48,7 +48,23 @@ Catatan jujur:
   ```
   (scope sudah tersimpan → nggak perlu approve browser lagi)
 
-## 7. Catatan biar hemat & aman
+## 7. Proyek "shared" antar server (tanpa duplikat manual)
+Codespace **tidak bisa berbagi folder fisik** antar VM. Sumber kebenarannya adalah **Git**:
+- `scripts/repos.txt` = daftar `path|url` semua repo proyek
+- `scripts/sync-projects.sh` = bikin/update `/root/projects` + cek skill otomatis
+
+Di server mana pun (Codespace / VPS / HP), jalankan:
+```sh
+bash scripts/sync-projects.sh
+```
+Script akan `git clone --depth 1` kalau folder belum ada, `git pull --ff-only` kalau sudah ada,
+lalu verifikasi symlink skill di `~/.config/opencode/skills`.
+
+Catatan: di Codespace, `/root` butuh izin -> sekali jalankan
+`sudo chmod o+x /root && sudo chown -R vscode:vscode /root/projects`.
+Perubahan kode **wajib di-push** supaya server lain bisa menarik — jangan simpan hanya di satu server.
+
+## 8. Catatan biar hemat & aman
 - Matikan server/service lokal di HP kalau sudah pakai Codespace.
 - Codespace berhenti saat idle → buka lagi atau pakai GitHub Actions heartbeat kalau perlu selalu hidup.
 - Free tier: 2-core / 8GB RAM — cukup untuk server + beberapa subagent, tapi jangan jalankan 2 tim multiagent bareng.

@@ -10,7 +10,9 @@
       "version": "latest"
     }
   },
-  "forwardPorts": [4096],
+  "forwardPorts": [
+    4096
+  ],
   "portsAttributes": {
     "4096": {
       "label": "OpenCode server",
@@ -24,7 +26,11 @@
   "postStartCommand": "bash scripts/start-server.sh",
   "customizations": {
     "vscode": {
-      "extensions": ["dbaeumer.vscode-eslint"]
+      "extensions": [
+        "dbaeumer.vscode-eslint"
+      ]
     }
-  }
+  },
+  "postAttachCommand": "bash scripts/start-server.sh",
+  "waitFor": "postCreateCommand"
 }

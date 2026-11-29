@@ -1,0 +1,51 @@
+# Menjalankan OpenCode di GitHub Codespace
+
+Tujuan: **semua proses berat jalan di cloud**, HP cuma jadi klien → hemat baterai.
+
+## 1. Siapkan Codespace
+- Push repo ini ke GitHub (branch `main`).
+- Buka repo → **Code → Codespaces → Create codespace on main**.
+- `.devcontainer/devcontainer.json` otomatis: Node 22 + GitHub CLI, `npm install`, dan **port 4096 di-forward**.
+
+## 2. Jalankan server
+```sh
+npm start                 # = node index.js → opencode serve di port 4096
+```
+Password diambil dari env `OPENCODE_SERVER_PASSWORD` / `OPENCODE_PASSWORD`, atau dibuat sekali dan disimpan di `~/.opencode/server-password`. Jangan pakai placeholder.
+
+## 3. Hubungkan dari HP
+- CLI: `opencode --server http://localhost:4096` (port-forward Codespace meneruskan ke HP).
+- Atau buka URL forward `https://<codespace>-4096.app.github.dev` di browser HP (butuh password).
+- **Jangan** expose port ke publik tanpa password kuat + HTTPS.
+
+## 4. Data / SQLite
+- OpenCode menyimpan sesi & state di **SQLite**. Lihat path-nya: `opencode debug paths db`.
+- Di Codespace, arahkan ke dalam workspace agar ikut tersimpan:
+  `export OPENCODE_DB=/workspaces/opencode-server/data/opencode.db`
+- `data/` sudah masuk `.gitignore` (jangan commit DB / token / password).
+- Codespace yang dihapus = data lokal hilang. Simpan yang penting lewat **Git** atau export DB.
+
+## 5. Sinkron file HP ↔ Codespace
+HP **tidak bisa** dibaca langsung oleh Codespace. Pilih satu:
+- **Git (paling gampang)**: `gh` sudah ada di HP → commit & push dari HP, Codespace `git pull`.
+- **Cloud storage** (R2/Drive) untuk aset/data besar.
+- **Tailscale** (advanced): dua sisi join tailnet yang sama + file-server di HP.
+
+## 6. Auto keep-alive (opsional)
+`.github/workflows/codespace-keepalive.yml` jalan tiap 20 menit dan **menyalakan ulang** Codespace kalau berhenti karena idle.
+
+Yang perlu kamu isi di repo GitHub (Settings → Secrets and variables → Actions):
+- **Variables** → `CODESPACE_NAME` = nama Codespace (dari URL `https://github.com/codespaces/...`)
+- **Secrets** → `CODESPACE_TOKEN` = Personal Access Token dengan scope **`codespace`**
+
+Catatan jujur:
+- Workflow cuma bisa **start ulang** yang sudah stopped; GitHub bisa menghentikan lagi setelah timeout idle berikutnya — ini bukan jaminan "selalu hidup".
+- Paling aman tetap: atur **idle timeout Codespace** lebih panjang di Settings akun GitHub kamu.
+- Jangan commit PAT; pakai Secrets.
+
+## 7. Catatan biar hemat & aman
+- Matikan server/service lokal di HP kalau sudah pakai Codespace.
+- Codespace berhenti saat idle → buka lagi atau pakai GitHub Actions heartbeat kalau perlu selalu hidup.
+- Free tier: 2-core / 8GB RAM — cukup untuk server + beberapa subagent, tapi jangan jalankan 2 tim multiagent bareng.
+- API key masuk **GitHub Secrets** / environment, jangan pernah ditulis ke repo.
+- Config `opencode.json` sudah memblokir pembacaan `*.env` — pertahankan.

@@ -1,8 +1,9 @@
 # my-codespace
 - Platform: GitHub Codespace (repo `opencode-codespace`)
-- Nama: `opencode-server-wvxx5gjx56rw2v67w`
-- URL: `https://opencode-server-wvxx5gjx56rw2v67w-4096.app.github.dev`
+- Nama: `opencode-server-gx66r7w6r9jwfwgjx`
+- URL permanen: `https://opencode-server-gx66r7w6r9jwfwgjx-4096.app.github.dev`
+- Web UI: `https://opencode-server-gx66r7w6r9jwfwgjx.github.dev`
 - Port: 4096 (public) | Idle timeout: 30 menit
-- Peran: server utama — jalankan OpenCode, agent, skill, sinkronisasi
-- Password: disimpan di `~/.opencode/server-password` (JANGAN ditulis di file ini)
-- Kalau mati: start via `gh api -X POST user/codespaces/<nama>/start`
+- User: `opencode` — password disimpan di `~/.opencode/server-password` (JANGAN ditulis di file ini)
+- Peran: server utama — OpenCode, agent, skill, sinkronisasi
+- Auto-heal: GitHub Actions `codespace-keepalive.yml` tiap 15 menit (start + set port public). Server otomatis jalan via `postStartCommand`.

@@ -1,0 +1,14 @@
+# OpenCode: file yang tidak perlu di-scan / ikut ke context LLM
+node_modules/
+.git/
+dist/
+build/
+coverage/
+*.mp4
+*.zip
+*.bin
+*.onnx
+*.mov
+*.mp3
+*.wav
+*.ogg

@@ -1,0 +1,43 @@
+name: Altare keep-alive
+
+# Cek URL Altare tiap 15 menit. Kalau nggak respons, kirim power=restart
+# lewat Altare API. Butuh secret ALTARE_TOKEN (scope servers:view + servers:power).
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  heal:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pastikan server Altare hidup
+        env:
+          TOKEN: ${{ secrets.ALTARE_TOKEN }}
+          SERVER: ${{ vars.ALTARE_SERVER }}
+          URL: ${{ vars.ALTARE_URL }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$SERVER" ] || [ -z "$URL" ]; then
+            echo "ALTARE_TOKEN / ALTARE_SERVER / ALTARE_URL belum diisi — skip."
+            exit 0
+          fi
+          API=https://console.altare.gg/api
+          AUTH="Authorization: Bearer $TOKEN"
+          TEAM=$(curl -fsSL "$API/api-tokens/self" -H "$AUTH" | jq -r '.team.id')
+          [ -n "$TEAM" ] || { echo "Gagal baca team dari token"; exit 1; }
+          ID=$(curl -fsSL "$API/tenants/$TEAM/servers" -H "$AUTH" \
+            | jq -r --arg n "$SERVER" '.items[] | select(.name == $n) | .id' | head -n 1)
+          [ -n "$ID" ] || { echo "Server '$SERVER' tidak ditemukan di team"; exit 1; }
+          echo "team=$TEAM server=$SERVER id=$ID"
+
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$URL" || true)
+          echo "ping $URL -> HTTP $code"
+          case "$code" in
+            200|301|302|401|403) echo "Altare masih hidup ✅"; exit 0 ;;
+          esac
+
+          echo "Altare mati -> kirim restart"
+          curl -fsS -X POST "$API/tenants/$TEAM/servers/$ID/power" \
+            -H "$AUTH" -H "Content-Type: application/json" \
+            -d '{"signal":"restart"}'
+          echo "restart dikirim"

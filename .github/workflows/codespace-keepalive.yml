@@ -1,37 +1,43 @@
 name: Codespace keep-alive
 
-# Tiap 20 menit:
-# 1. Ping port publish Codespace (tanpa token, tanpa HP) -> activity.
-# 2. Kalau secret CODESPACE_TOKEN masih ada, start ulang kalau stopped.
+# Tiap 15 menit:
+# 1. Start ulang Codespace kalau Shutdown.
+# 2. Tunggu sampai Available.
+# 3. Pastikan port 4096 public ( visibility di-reset saat restart ).
+# Server otomatis jalan lewat postStartCommand di devcontainer.json.
 on:
   schedule:
-    - cron: '*/20 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 jobs:
-  ping:
+  heal:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Codespace port
-        env:
-          URL: ${{ vars.CODESPACE_URL }}
-        run: |
-          if [ -z "$URL" ]; then echo "CODESPACE_URL belum diisi — skip ping."; exit 0; fi
-          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$URL" || true)
-          echo "ping $URL -> HTTP $code"
-          case "$code" in
-            200|301|302|401|403) echo "Codespace/port aktif ✅" ;;
-            *) echo "Codespace tidak merespons (bisa jadi stopped)" ;;
-          esac
-
-      - name: Start ulang kalau stopped (opsional, butuh secret)
+      - name: Pastikan Codespace hidup & port public
         env:
           GH_TOKEN: ${{ secrets.CODESPACE_TOKEN }}
           CODESPACE: ${{ vars.CODESPACE_NAME }}
+          URL: ${{ vars.CODESPACE_URL }}
         run: |
           if [ -z "$CODESPACE" ] || [ -z "$GH_TOKEN" ]; then
-            echo "Belum ada CODESPACE_NAME/TOKEN — langkah start dilewati."
-            exit 0
+            echo "CODESPACE_NAME / CODESPACE_TOKEN belum ada"; exit 1
           fi
-          gh api -X POST "/user/codespaces/$CODESPACE/start" >/dev/null 2>&1 || true
-          echo "start dicek: $CODESPACE"
+          state=$(gh api "/user/codespaces/$CODESPACE" --jq '.state' 2>/dev/null || echo unknown)
+          echo "state awal: $state"
+          if [ "$state" != "Available" ]; then
+            gh api -X POST "/user/codespaces/$CODESPACE/start" >/dev/null 2>&1 || true
+            for i in $(seq 1 30); do
+              sleep 5
+              state=$(gh api "/user/codespaces/$CODESPACE" --jq '.state' 2>/dev/null || echo unknown)
+              echo "  attempt $i: $state"
+              [ "$state" = "Available" ] && break
+            done
+          fi
+          vis=$(gh codespace ports -c "$CODESPACE" 2>/dev/null | awk '$2 == 4096 {print $3}')
+          echo "port visibility: ${vis:-tidak-terbaca}"
+          if [ "$vis" != "public" ]; then
+            gh codespace ports visibility 4096:public -c "$CODESPACE" && echo "port 4096 -> public"
+          fi
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$URL" || true)
+          echo "ping $URL -> HTTP $code"

@@ -84,3 +84,15 @@ Penerapan di repo/skill:
 Aturan: server hanya menulis **file-nya sendiri** — jangan edit file server lain (cegah conflict).
 Server baru → `bash scripts/sync-projects.sh`. Selesai kerja → `bash scripts/push-all.sh`.
 Jangan pernah simpan password/token di registry server.
+
+## Catatan server & otak agent (update 30 Nov 2026)
+
+- **Codespace (otak utama)**: `opencode-server-gx66r7w6r9jwfwgjx`
+  - URL stabil: `https://opencode-server-gx66r7w6r9jwfwgjx-4096.app.github.dev`
+  - Auto-heal: GitHub Actions `codespace-keepalive.yml` + watchdog HP `scripts/watchdog.sh` → `scripts/keepalive.sh`
+  - Password dibaca dari file lokal / secret, JANGAN ditulis di repo.
+- **Altare (cadangan)**: server `nexa`, URL `https://t-9mvp6efr.go.altare.global`. Sejak 20 Nov 2026 ada outage platform-wide (App Runtime/Sandboxes). Detail recovery di `shared/servers/my-altare.md`.
+- **Workflow tanpa server**: `.github/workflows/render-blender.yml` (render) dan `build-apk.yml` (build APK) — jalan di GitHub Actions, hasil sebagai artifact.
+- **VM Oracle (rencana server permanen)**: `vps/create-free-vms.sh` + `vps/setup-opencode-server.sh` + `vps/opencode.service` + `vps/Caddyfile`.
+- **Otak agent dari HP** sudah ikut ke repo: `.opencode/commands/*.md` dan `.opencode/scripts/pengawas-cek.sh`.
+- Aturan emas tetap: credential/token/password tidak pernah di-commit; GitHub = satu-satunya sumber kebenaran.

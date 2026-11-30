@@ -1,0 +1,63 @@
+name: Render Blender (tanpa server)
+
+on:
+  workflow_dispatch:
+    inputs:
+      scene:
+        description: "Path file .blend di repo, misal assets/scene.blend"
+        required: true
+        default: "assets/scene.blend"
+      start:
+        description: "Frame awal"
+        required: false
+        default: "1"
+      end:
+        description: "Frame akhir"
+        required: false
+        default: "1"
+      format:
+        description: "Format output"
+        type: choice
+        options: [PNG, JPEG]
+        default: PNG
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pasang Blender + ffmpeg
+        run: |
+          sudo apt-get update -qq
+          if sudo apt-get install -y -qq blender ffmpeg >/dev/null 2>&1 && command -v blender; then
+            echo "Blender dari apt terpasang"
+          else
+            echo "apt gagal — download build resmi"
+            curl -fsSL -o /tmp/blender.tar.xz \
+              https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz
+            mkdir -p /opt/blender
+            tar -xJf /tmp/blender.tar.xz -C /opt/blender --strip-components=1
+            echo "/opt/blender" >> "$GITHUB_PATH"
+          fi
+          "$GITHUB_PATH" >/dev/null 2>&1 || true
+          export PATH="/opt/blender:$PATH"
+          blender --version | head -n 2
+
+      - name: Render
+        run: |
+          export PATH="/opt/blender:$PATH"
+          mkdir -p out
+          test -f "${{ inputs.scene }}" || { echo "File tidak ada: ${{ inputs.scene }}"; exit 1; }
+          blender -b "${{ inputs.scene }}" \
+            -o "out/frame_####" \
+            -F "${{ inputs.format }}" \
+            -s "${{ inputs.start }}" -e "${{ inputs.end }}" -a
+
+      - name: Upload hasil
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-output
+          path: out/
+          if-no-files-found: error
